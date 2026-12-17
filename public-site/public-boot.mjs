@@ -194,7 +194,13 @@ async function syncEverestAssembliesToWasm(root, pkg) {
     const bytes = new Uint8Array(await source.arrayBuffer());
     if (await hashHex(bytes) !== expected) throw new Error(`The installed Everest file ${name} failed its integrity check.`);
     const mountChecks = [];
-    for (const path of [`/libsdl/Celeste/Everest/${name}`, `/libsdl/${name}`]) {
+    const opfsRoot = `/opfs/${NAMESPACE}`;
+    for (const path of [
+      `${opfsRoot}/Celeste/Everest/${name}`,
+      `${opfsRoot}/${name}`,
+      `/libsdl/Celeste/Everest/${name}`,
+      `/libsdl/${name}`,
+    ]) {
       try { mountChecks.push(`${path}=${await hashHex(fs.readFile(path))}`); }
       catch (error) { mountChecks.push(`${path}=unreadable (${error?.message || String(error)})`); }
     }
