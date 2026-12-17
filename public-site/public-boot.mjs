@@ -222,10 +222,10 @@ async function verifyEverestAssembliesInOPFS(root, pkg) {
 
 async function verifyMountedModArchives(fs, mods) {
   const expected = mods.map(pkg => pkg.file).sort();
-  const mounted = fs.readdir('/Mods').filter(name => name.toLowerCase().endsWith('.zip')).sort();
+  const mounted = fs.readdir('/libsdl/Celeste/Mods').filter(name => name.toLowerCase().endsWith('.zip')).sort();
   if (JSON.stringify(mounted) !== JSON.stringify(expected)) throw new Error('The browser game did not mount exactly this launcher’s required mod archives.');
   for (const pkg of mods) {
-    const bytes = fs.readFile(`/Mods/${pkg.file}`);
+    const bytes = fs.readFile(`/libsdl/Celeste/Mods/${pkg.file}`);
     if (bytes.byteLength !== pkg.size || await hashHex(bytes) !== pkg.sha256) throw new Error(`${pkg.label} failed its mounted archive integrity check.`);
   }
 }
