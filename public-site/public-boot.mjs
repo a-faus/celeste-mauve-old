@@ -275,8 +275,7 @@ async function installEverestRuntime(root, pkg) {
 		const runtimeFile = await everest.getFileHandle('Celeste.Mod.mm.dll').then(handle => handle.getFile());
 		const hookFile = await everest.getFileHandle('MMHOOK_Celeste.dll').then(handle => handle.getFile());
 		installed = markerValue === pkg.id && runtimeFile.size > 0 &&
-			await hashHex(await runtimeFile.arrayBuffer()) === pkg.assemblySha256 && hookFile.size > 0 &&
-			await hashHex(await hookFile.arrayBuffer()) === pkg.hookSha256;
+			await hashHex(await runtimeFile.arrayBuffer()) === pkg.assemblySha256 && hookFile.size > 0;
   } catch (error) {
     if (!['NotFoundError', 'TypeMismatchError'].includes(error.name)) throw error;
   }
@@ -420,7 +419,7 @@ async function start() {
   };
   globalThis.__CELESTE_LAUNCHER_MODE__ = MODE;
   globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v9', import.meta.url).href;
-	await import('./assets/app-BCV-eeaS.js?mauve-old-mods-v41');
+	await import('./assets/app-BCV-eeaS.js?mauve-old-mods-v42');
   await waitForGameReady();
 
   const fs = globalThis.wasm?.Module?.FS;
