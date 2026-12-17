@@ -22,8 +22,8 @@ def sha256(path: Path) -> str:
 def main() -> None:
     manifest = json.loads((SITE / "package-manifest.json").read_text(encoding="utf-8"))
     runtime = manifest["everestRuntime"]
-    assert runtime["id"] == "everest-framework-v1-6722"
-    assert runtime["version"] == "1.6722.0"
+    assert runtime["id"] == "everest-framework-v1-6696"
+    assert runtime["version"] == "1.6696.0"
     assert len(runtime["chunks"]) == 1
     chunk = runtime["chunks"][0]
     archive = SITE / chunk["url"].removeprefix("./")
@@ -55,7 +55,7 @@ def main() -> None:
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "await removeObsoleteMods(root, mods)" in boot
     assert "PatchCeleste(true)" in boot
-    print("PASS: exact 7-archive mod list and official Everest 1.6722.0 runtime.")
+    print("PASS: exact 7-archive mod list and official Everest 1.6696.0 runtime.")
 
 if __name__ == "__main__":
     main()
