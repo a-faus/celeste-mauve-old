@@ -76,7 +76,7 @@ def main() -> None:
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "await removeObsoleteMods(root, mods)" in boot
     assert "PatchCeleste(true)" in boot
-    assert "launcher-v2" in boot
+    assert "launcher-v3" in boot
     assert "markerValue === pkg.id" in boot
     assert "await syncEverestLoaderAssemblies(root)" in boot
     assert "'Celeste.Mod.mm.dll', 'MMHOOK_Celeste.dll'" in boot

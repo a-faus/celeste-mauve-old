@@ -342,7 +342,7 @@ async function start() {
   await import('./assets/app-CIhb_M9T.js?mauve-old-mods-v7');
   await waitForGameReady();
 
-  const patchMarker = `.PublicPatch-${manifest.everestRuntime.id}-launcher-v2`;
+  const patchMarker = `.PublicPatch-${manifest.everestRuntime.id}-launcher-v3`;
   await restoreOriginalCelesteDll(root);
   let patched = false;
   try {
