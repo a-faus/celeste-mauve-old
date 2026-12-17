@@ -70,22 +70,23 @@ def main() -> None:
     assert "Celeste runtime initialization failed" in app
     assert "Unexpected files in the temporary Celeste folder" not in app
     assert "assets/app-CIhb_M9T.js" in boot
-    assert "app-CIhb_M9T.js?mauve-old-mods-v11" in boot
+    assert "app-CIhb_M9T.js?mauve-old-mods-v12" in boot
     assert "__CELESTE_DOTNET_URL__" in boot
     assert "dotnet-vanilla.js" in boot
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
     page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "assets/app-C4OZP-O4.css" in page
-    assert "public-boot.mjs?mauve-old-mods-v11" in page
+    assert "public-boot.mjs?mauve-old-mods-v12" in page
     assert (SITE / "assets" / "epoxy-Cjynsanz.wasm").is_file()
     assert (SITE / "assets" / "xxh64.worker-h-Uzlk9U.js").is_file()
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "backupAndRemoveLegacyCelesteDll(root)" in boot
+    assert "prepareExecutablePatchSource()" in boot
     assert "pkg.assemblySha256" in boot and "pkg.hookSha256" in boot
     assert "location.reload()" in boot
     assert "await removeObsoleteMods(root, mods)" in boot
     assert "PatchCeleste(true)" in boot
-    assert "launcher-v6" in boot
+    assert "launcher-v7" in boot
     assert "markerValue === pkg.id" in boot
     assert "await syncEverestLoaderAssemblies(root)" in boot
     assert "'Celeste.Mod.mm.dll', 'MMHOOK_Celeste.dll'" in boot

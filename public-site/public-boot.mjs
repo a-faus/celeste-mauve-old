@@ -178,6 +178,13 @@ async function backupAndRemoveLegacyCelesteDll(root) {
 	await root.removeEntry('Celeste.dll');
 }
 
+function prepareExecutablePatchSource() {
+  const fs = globalThis.wasm?.Module?.FS;
+  if (!fs?.analyzePath || !fs.unlink) throw new Error('The browser game filesystem is not ready for Everest patching.');
+  if (fs.analyzePath('/libsdl/Celeste.dll').exists) fs.unlink('/libsdl/Celeste.dll');
+  if (!fs.analyzePath('/libsdl/Celeste.exe').exists) throw new Error('Celeste.exe is missing from the browser game filesystem.');
+}
+
 async function installBase(root, pkg) {
   phase = 'Checking local Celeste installation';
   try { await root.getFileHandle(`.PublicPackage-${pkg.id}`); progress.value = 86; return; }
@@ -342,11 +349,12 @@ async function start() {
     url: 'https://github.com/a-faus/celeste-mauve-old',
   };
   globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v7', import.meta.url).href;
-  await import('./assets/app-CIhb_M9T.js?mauve-old-mods-v11');
+  await import('./assets/app-CIhb_M9T.js?mauve-old-mods-v12');
   await waitForGameReady();
 
-  const patchMarker = `.PublicPatch-${manifest.everestRuntime.id}-launcher-v6`;
+  const patchMarker = `.PublicPatch-${manifest.everestRuntime.id}-launcher-v7`;
 	await backupAndRemoveLegacyCelesteDll(root);
+  prepareExecutablePatchSource();
   let patched = false;
   try {
     const markerFile = await root.getFileHandle(patchMarker);
