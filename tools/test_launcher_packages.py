@@ -71,7 +71,7 @@ def main() -> None:
     assert (SITE / "_framework" / "dotnet.native.vwx8rc7ccu.wasm0.gz").is_file()
     assert "Celeste runtime initialization failed" in app
     assert "Unexpected files in the temporary Celeste folder" not in app
-    assert "assets/app-lSOmhaWo.js" in boot
+    assert "assets/app-BVBR3QA9.js" in boot
     assert "app-BVBR3QA9.js?mauve-old-mods-v23" in boot
     assert "__CELESTE_LAUNCHER_MODE__ = MODE" in boot
     assert "__CELESTE_DOTNET_URL__" in boot
