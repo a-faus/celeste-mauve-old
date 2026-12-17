@@ -1,6 +1,6 @@
 # Celeste Mauve (Old) browser launcher
 
-This GitHub Pages project launches Mauve (Old) through the Webleste browser port. It prepares the shared Celeste base data, installs the official Everest 1.6696.0 stable runtime, installs Mauve (Old) with its required helpers, then opens the game.
+This GitHub Pages project launches Mauve (Old) through the Webleste browser port. It prepares the shared Celeste base data, installs the official Everest 1.6722.0 stable runtime, installs Mauve (Old) with its required helpers, then opens the game.
 
 ## Mod archives
 

@@ -327,6 +327,26 @@ async function start() {
     if (error.name !== 'NotFoundError') throw error;
   }
   if (!patched) {
+    let prepared = false;
+    try {
+      const assembly = await root.getFileHandle('CustomCeleste.dll');
+      const assemblyFile = await assembly.getFile();
+      const sidecar = await root.getFileHandle('Celeste.Mod.mm.dll');
+      const sidecarFile = await sidecar.getFile();
+      const hook = await root.getFileHandle('MMHOOK_Celeste.dll');
+      const hookFile = await hook.getFile();
+      prepared = assemblyFile.size > 0 && sidecarFile.size > 0 && hookFile.size > 0 && globalThis.gameState?.hasEverest === true;
+    } catch (error) {
+      if (!['NotFoundError', 'TypeMismatchError'].includes(error.name)) throw error;
+    }
+    if (prepared) {
+      phase = 'Using the prepared Celeste assembly';
+      status.textContent = `Using the Everest-enabled Celeste assembly from the verified browser game package…`;
+      await writeText(root, patchMarker, 'prepatched-everest-ready-v1');
+      patched = true;
+    }
+  }
+  if (!patched) {
     phase = 'Restoring the original Celeste assembly';
     status.textContent = 'Restoring the original game assembly if needed…';
     phase = 'Patching Celeste for the installed Everest version';
