@@ -10621,7 +10621,7 @@ Module["safeSetTimeout"] = safeSetTimeout;
 Module["FS_createPreloadedFile"] = FS.createPreloadedFile;
 
 Module["FS"] = FS;
-Module["MEMFS"] = MEMFS;
+
 
 Module["FS_createDataFile"] = FS.createDataFile;
 
