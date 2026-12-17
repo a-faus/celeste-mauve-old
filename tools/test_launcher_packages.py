@@ -55,11 +55,13 @@ def main() -> None:
     assert all("/mmdl/" not in item["url"] and "drive.google.com/uc?" not in item["url"] for item in mods)
     boot = (SITE / "public-boot.mjs").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in boot
-    app = (SITE / "assets" / "app-Dim-7I7w.js").read_text(encoding="utf-8")
+    app = (SITE / "assets" / "app-Cw44jw9f.js").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in app
     assert "public-celeste-mauve-v1" not in app
     assert "browser mod archives into" in app
-    assert "assets/app-Dim-7I7w.js" in boot
+    assert "DecompressionStream" in app
+    assert (SITE / "_framework" / "dotnet.native.vwx8rc7ccu.wasm0.gz").is_file()
+    assert "assets/app-Cw44jw9f.js" in boot
     assert "__CELESTE_DOTNET_URL__" in boot
     assert "dotnet-vanilla.js" in boot
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
