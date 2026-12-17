@@ -82,14 +82,14 @@ def main() -> None:
     assert "Celeste runtime initialization failed" in app
     assert "Unexpected files in the temporary Celeste folder" not in app
     assert app_path.name in boot
-    assert f"{app_path.name}?mauve-old-mods-v40" in boot
+    assert f"{app_path.name}?mauve-old-mods-v41" in boot
     assert "__CELESTE_LAUNCHER_MODE__ = MODE" in boot
     assert "__CELESTE_DOTNET_URL__" in boot
     assert "dotnet-vanilla.js" in boot
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
     page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "assets/app-C4OZP-O4.css" in page
-    assert "public-boot.mjs?mauve-old-mods-v45" in page
+    assert "public-boot.mjs?mauve-old-mods-v46" in page
     assert "await root.getFileHandle('.ContentExists', {create:true})" in boot
     assert "fs.readdir('/libsdl/Celeste/Mods')" in boot
     assert "fs.readFile(`/libsdl/Celeste/Mods/${pkg.file}`)" in boot
@@ -110,7 +110,13 @@ def main() -> None:
     assert 'installSaveRouting("mauve-old")' in runtime
     assert '"name": "dotnet.native.mauve-old-v1.js"' in (SITE / "_framework" / "dotnet-vanilla.js").read_text(encoding="utf-8")
     assert "PatchCeleste(true)" in boot
-    assert "launcher-v8" in boot
+    assert "launcher-v9" in boot
+    assert "fs?.readFile?.('/libsdl/CustomCeleste.dll')" in boot
+    assert "fs?.readFile?.('/libsdl/Celeste/Everest/MMHOOK_Celeste.dll')" in boot
+    assert "await writeBytes(root, 'CustomCeleste.dll', patchedAssembly)" in boot
+    assert "await writeBytes(everestFolder, 'MMHOOK_Celeste.dll', generatedHook)" in boot
+    assert "await writeBytes(root, 'MMHOOK_Celeste.dll', generatedHook)" in boot
+    assert "markerValue === expectedMarker" in boot
     assert "markerValue === pkg.id" in boot
     assert "await syncEverestLoaderAssemblies(root)" in boot
     saves = (SITE / "shared-saves.mjs").read_text(encoding="utf-8")
