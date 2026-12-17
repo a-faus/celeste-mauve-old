@@ -285,9 +285,8 @@ async function waitForPlayButton(timeoutMs = 30_000) {
   throw new Error('Celeste initialized, but its Play button did not become available.');
 }
 
-async function installOfficialMod(root, pkg, index, count) {
-  const mods = await root.getDirectoryHandle('Mods', {create:true});
-  const file = await mods.getFileHandle(pkg.file, {create:true});
+async function installOfficialMod(modsFolder, legacyMods, pkg, index, count) {
+  const file = await modsFolder.getFileHandle(pkg.file, {create:true});
   try {
     const current = await file.getFile();
     if (current.size === pkg.size && await hashHex(await current.arrayBuffer()) === pkg.sha256) {
@@ -295,6 +294,20 @@ async function installOfficialMod(root, pkg, index, count) {
       return;
     }
   } catch {}
+  // Reuse verified archives from earlier builds while moving to per-launcher storage.
+  try {
+    const previous = await legacyMods.getFileHandle(pkg.file, {create:false});
+    const bytes = await previous.getFile().then(file => file.arrayBuffer());
+    if (bytes.byteLength === pkg.size && await hashHex(bytes) === pkg.sha256) {
+      const writer = await file.createWritable();
+      try { await writer.write(bytes); await writer.close(); }
+      catch (error) { await writer.abort().catch(() => {}); throw error; }
+      progress.value = 92 + ((index + 1) / count) * 8;
+      return;
+    }
+  } catch (error) {
+    if (error.name !== 'NotFoundError') throw error;
+  }
   phase = index === 0 ? `Downloading ${DISPLAY_NAME} and required helpers` : `Downloading required helper ${index} of ${count - 1}`;
   progress.value = 92 + (index / count) * 8;
   status.textContent = index === 0
@@ -313,21 +326,12 @@ async function installOfficialMod(root, pkg, index, count) {
   progress.value = 92 + ((index + 1) / count) * 8;
 }
 
-async function removeObsoleteMods(root, packages) {
+async function removeObsoleteMods(modsFolder, packages) {
   const allowList = new Set(packages.map(pkg => pkg.file));
-  const folders = [await root.getDirectoryHandle('Mods', {create:true})];
-  try {
-    const celeste = await root.getDirectoryHandle('Celeste');
-    folders.push(await celeste.getDirectoryHandle('Mods'));
-  } catch (error) {
-    if (error.name !== 'NotFoundError') throw error;
-  }
-  for (const folder of folders) {
-    const entries = [];
-    for await (const [name, handle] of folder.entries()) entries.push([name, handle.kind]);
-    for (const [name, kind] of entries) {
-      if (!allowList.has(name)) await folder.removeEntry(name, {recursive:kind === 'directory'});
-    }
+  const entries = [];
+  for await (const [name, handle] of modsFolder.entries()) entries.push([name, handle.kind]);
+  for (const [name, kind] of entries) {
+    if (!allowList.has(name)) await modsFolder.removeEntry(name, {recursive:kind === 'directory'});
   }
 }
 
@@ -359,12 +363,13 @@ async function start() {
   await installEverestRuntime(root, manifest.everestRuntime);
   const mods = manifest.requiredMods;
   if (!Array.isArray(mods) || mods.length !== EXPECTED_MOD_COUNT) throw new Error(`${DISPLAY_NAME} package list is incomplete.`);
-  await removeObsoleteMods(root, mods);
-  for (let i = 0; i < mods.length; i++) await installOfficialMod(root, mods[i], i, mods.length);
+  const legacyMods = await root.getDirectoryHandle('Mods', {create:true});
   phase = 'Connecting shared saves';
   status.textContent = 'Connecting the existing shared saves…';
   await migrateSharedSaves(origin);
-  await installSaveRouting(origin, MODE);
+  const modsFolder = await installSaveRouting(origin, MODE);
+  await removeObsoleteMods(modsFolder, mods);
+  for (let i = 0; i < mods.length; i++) await installOfficialMod(modsFolder, legacyMods, mods[i], i, mods.length);
   await writeText(root, '.PublicGameReady', 'mauve-old-ready-v1');
   progress.value = 100;
   status.textContent = 'Starting the browser game runtime…';
@@ -374,7 +379,7 @@ async function start() {
     url: 'https://github.com/a-faus/celeste-mauve-old',
   };
   globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v7', import.meta.url).href;
-  await import('./assets/app-CIhb_M9T.js?mauve-old-mods-v13');
+  await import('./assets/app-CIhb_M9T.js?mauve-old-mods-v14');
   await waitForGameReady();
 
   const fs = globalThis.wasm?.Module?.FS;
