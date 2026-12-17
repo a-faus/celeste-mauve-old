@@ -127,7 +127,7 @@
   "requiredMods": [
     {
       "id": "mauve-old-v1.0.0",
-      "url": "https://drive.google.com/uc?export=download&id=1T62mfHFrXVFb345hrVxGxVF21KEjU9A3",
+      "url": "https://drive.usercontent.google.com/download?id=1T62mfHFrXVFb345hrVxGxVF21KEjU9A3&export=download",
       "file": "MauveOld.zip",
       "label": "Mauve (Old)",
       "version": "1.0.0",
@@ -136,7 +136,7 @@
     },
     {
       "id": "brokemiahelper-v1.8.5",
-      "url": "https://gamebanana.com/mmdl/1562484",
+      "url": "https://filecache45.gamebanana.com/mods/brokemiahelper_d9e46.zip",
       "file": "BrokemiaHelper.zip",
       "label": "Brokemia Helper",
       "version": "1.8.5",
@@ -154,7 +154,7 @@
     },
     {
       "id": "isagrabbag-v1.7.3",
-      "url": "https://gamebanana.com/mmdl/1440334",
+      "url": "https://filecache52.gamebanana.com/mods/isagrabbag_v173.zip",
       "file": "IsaGrabBag.zip",
       "label": "Isa's Grab Bag",
       "version": "1.7.3",
@@ -163,7 +163,7 @@
     },
     {
       "id": "contorthelper-v1.5.5",
-      "url": "https://gamebanana.com/mmdl/544071",
+      "url": "https://filecache47.gamebanana.com/mods/contorthelper-155_0619e.zip",
       "file": "ContortHelper.zip",
       "label": "Contort Helper",
       "version": "1.5.5",
@@ -172,7 +172,7 @@
     },
     {
       "id": "vivhelper-v1.14.10",
-      "url": "https://gamebanana.com/mmdl/1374906",
+      "url": "https://filecache36.gamebanana.com/mods/vivhelper.zip",
       "file": "VivHelper.zip",
       "label": "VivHelper",
       "version": "1.14.10",
@@ -181,7 +181,7 @@
     },
     {
       "id": "gravityhelper-v1.2.33",
-      "url": "https://gamebanana.com/mmdl/1896911",
+      "url": "https://filecache43.gamebanana.com/mods/gravityhelper_1233.zip",
       "file": "GravityHelper.zip",
       "label": "Gravity Helper",
       "version": "1.2.33",

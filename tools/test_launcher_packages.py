@@ -46,7 +46,8 @@ def main() -> None:
     mods = manifest["requiredMods"]
     assert [item["label"] for item in mods] == EXPECTED_LABELS
     assert len({item["file"] for item in mods}) == len(mods)
-    assert all(item["url"].startswith(("https://gamebanana.com/", "https://filecache", "https://drive.google.com/")) for item in mods)
+    assert all(item["url"].startswith(("https://filecache", "https://drive.usercontent.google.com/download")) for item in mods)
+    assert all("/mmdl/" not in item["url"] and "drive.google.com/uc?" not in item["url"] for item in mods)
     boot = (SITE / "public-boot.mjs").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in boot
     app = (SITE / "assets" / "index-9lMdcnsS.js").read_text(encoding="utf-8")
