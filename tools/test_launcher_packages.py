@@ -59,7 +59,7 @@ def main() -> None:
     assert all("/mmdl/" not in item["url"] and "drive.google.com/uc?" not in item["url"] for item in mods)
     boot = (SITE / "public-boot.mjs").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in boot
-    app = (SITE / "assets" / "app-lSOmhaWo.js").read_text(encoding="utf-8")
+    app = (SITE / "assets" / "app-BVBR3QA9.js").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in app
     assert "public-celeste-mauve-v1" not in app
     assert "browser mod archives into" in app
@@ -72,14 +72,14 @@ def main() -> None:
     assert "Celeste runtime initialization failed" in app
     assert "Unexpected files in the temporary Celeste folder" not in app
     assert "assets/app-lSOmhaWo.js" in boot
-    assert "app-lSOmhaWo.js?mauve-old-mods-v22" in boot
+    assert "app-BVBR3QA9.js?mauve-old-mods-v23" in boot
     assert "__CELESTE_LAUNCHER_MODE__ = MODE" in boot
     assert "__CELESTE_DOTNET_URL__" in boot
     assert "dotnet-vanilla.js" in boot
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
     page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "assets/app-C4OZP-O4.css" in page
-    assert "public-boot.mjs?mauve-old-mods-v22" in page
+    assert "public-boot.mjs?mauve-old-mods-v23" in page
     assert (SITE / "assets" / "epoxy-Cjynsanz.wasm").is_file()
     assert (SITE / "assets" / "xxh64.worker-h-Uzlk9U.js").is_file()
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
