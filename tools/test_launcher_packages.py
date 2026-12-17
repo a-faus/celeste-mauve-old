@@ -55,9 +55,15 @@ def main() -> None:
     assert all("/mmdl/" not in item["url"] and "drive.google.com/uc?" not in item["url"] for item in mods)
     boot = (SITE / "public-boot.mjs").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in boot
-    app = (SITE / "assets" / "index-9lMdcnsS.js").read_text(encoding="utf-8")
+    app = (SITE / "assets" / "app-CNGNOD98.js").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in app
     assert "public-celeste-mauve-v1" not in app
+    assert "browser mod archives into" in app
+    assert "assets/app-CNGNOD98.js" in boot
+    page = (SITE / "game.html").read_text(encoding="utf-8")
+    assert "assets/app-C4OZP-O4.css" in page
+    assert (SITE / "assets" / "epoxy-Cjynsanz.wasm").is_file()
+    assert (SITE / "assets" / "xxh64.worker-h-Uzlk9U.js").is_file()
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "await removeObsoleteMods(root, mods)" in boot
     assert "PatchCeleste(true)" in boot

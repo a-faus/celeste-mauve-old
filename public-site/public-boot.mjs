@@ -314,7 +314,7 @@ async function start() {
   await writeText(root, '.PublicGameReady', 'mauve-old-ready-v1');
   progress.value = 100;
   status.textContent = 'Starting the browser game runtime…';
-  await import('./assets/index-9lMdcnsS.js?mauve-old-only-v1');
+  await import('./assets/app-CNGNOD98.js?mauve-old-mods-v1');
   await waitForGameReady();
 
   const patchMarker = `.PublicPatch-${manifest.everestRuntime.id}`;
