@@ -60,7 +60,10 @@ def main() -> None:
     boot = (SITE / "public-boot.mjs").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in boot
     assert 'await ensureCelesteExecutable(root);' in boot
-    assert "Choose game assembly" in (SITE / "game.html").read_text(encoding="utf-8")
+    game_page = (SITE / "game.html").read_text(encoding="utf-8")
+    assert "Choose Celeste file" in game_page
+    assert "Play starts the game automatically." in game_page
+    assert "Later launches go straight to the game." in game_page
     assert "orig/Celeste.exe" in (SITE / "game.html").read_text(encoding="utf-8")
     assert "await writeBytes(root, 'Celeste.exe', bytes)" in boot
     assert "'celeste.dll'" in boot
