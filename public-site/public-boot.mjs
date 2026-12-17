@@ -317,38 +317,28 @@ async function start() {
   await writeText(root, '.PublicGameReady', 'mauve-old-ready-v1');
   progress.value = 100;
   status.textContent = 'Starting the browser game runtime…';
-  globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v5', import.meta.url).href;
-  await import('./assets/app-1RCCx03f.js?mauve-old-mods-v5');
+  globalThis.__CELESTE_LAUNCHER_BRANDING__ = {
+    name: 'Mauve (Old)',
+    subtitle: '',
+    url: 'https://github.com/a-faus/celeste-mauve-old',
+  };
+  globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v7', import.meta.url).href;
+  await import('./assets/app-CIhb_M9T.js?mauve-old-mods-v7');
   await waitForGameReady();
 
-  const patchMarker = `.PublicPatch-${manifest.everestRuntime.id}`;
+  const patchMarker = `.PublicPatch-${manifest.everestRuntime.id}-launcher-v2`;
   await restoreOriginalCelesteDll(root);
   let patched = false;
   try {
-    await root.getFileHandle(patchMarker);
-    patched = true;
+    const markerFile = await root.getFileHandle(patchMarker);
+    const markerValue = await markerFile.getFile().then(file => file.text());
+    const assembly = await root.getFileHandle('CustomCeleste.dll');
+    const assemblyFile = await assembly.getFile();
+    const everest = await root.getDirectoryHandle('Celeste').then(folder => folder.getDirectoryHandle('Everest'));
+    const runtimeAssembly = await everest.getFileHandle('Celeste.Mod.mm.dll');
+    patched = markerValue === manifest.everestRuntime.id && assemblyFile.size > 0 && (await runtimeAssembly.getFile()).size > 0;
   } catch (error) {
-    if (error.name !== 'NotFoundError') throw error;
-  }
-  if (!patched) {
-    let prepared = false;
-    try {
-      const assembly = await root.getFileHandle('CustomCeleste.dll');
-      const assemblyFile = await assembly.getFile();
-      const sidecar = await root.getFileHandle('Celeste.Mod.mm.dll');
-      const sidecarFile = await sidecar.getFile();
-      const hook = await root.getFileHandle('MMHOOK_Celeste.dll');
-      const hookFile = await hook.getFile();
-      prepared = assemblyFile.size > 0 && sidecarFile.size > 0 && hookFile.size > 0 && globalThis.gameState?.hasEverest === true;
-    } catch (error) {
-      if (!['NotFoundError', 'TypeMismatchError'].includes(error.name)) throw error;
-    }
-    if (prepared) {
-      phase = 'Using the prepared Celeste assembly';
-      status.textContent = `Using the Everest-enabled Celeste assembly from the verified browser game package…`;
-      await writeText(root, patchMarker, 'prepatched-everest-ready-v1');
-      patched = true;
-    }
+    if (!['NotFoundError', 'TypeMismatchError'].includes(error.name)) throw error;
   }
   if (!patched) {
     phase = 'Restoring the original Celeste assembly';
