@@ -207,7 +207,12 @@ async function verifyMountedModArchives(fs, mods) {
 
 async function installBase(root, pkg) {
   phase = 'Checking local Celeste installation';
-  try { await root.getFileHandle(`.PublicPackage-${pkg.id}`); progress.value = 86; return; }
+  try {
+    await root.getFileHandle(`.PublicPackage-${pkg.id}`);
+    await root.getFileHandle('.ContentExists', {create:true});
+    progress.value = 86;
+    return;
+  }
   catch (error) { if (error.name !== 'NotFoundError') throw error; }
   phase = 'Preparing Celeste base game';
   status.textContent = 'Celeste: downloading and installing the base game…';
@@ -216,6 +221,7 @@ async function installBase(root, pkg) {
   await extractTar(stream, root, name => {
     if (performance.now() - last > 300) { status.textContent = `Celeste: installing ${name}`; last = performance.now(); }
   });
+  await root.getFileHandle('.ContentExists', {create:true});
   await writeText(root, `.PublicPackage-${pkg.id}`, pkg.id);
 }
 
