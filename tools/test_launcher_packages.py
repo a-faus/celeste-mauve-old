@@ -62,7 +62,7 @@ def main() -> None:
     assert 'await ensureCelesteExecutable(root);' in boot
     assert "Choose Celeste.exe" in (SITE / "game.html").read_text(encoding="utf-8")
     assert "await writeBytes(root, 'Celeste.exe', bytes)" in boot
-    app_path = next(path for path in (SITE / "assets").glob("app-*.js") if "/libsdl/Celeste/Mods" in path.read_text(encoding="utf-8"))
+    app_path = next(path for path in (SITE / "assets").glob("app-*.js") if path.name in boot and "/libsdl/Celeste/Mods" in path.read_text(encoding="utf-8"))
     app = app_path.read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in app
     assert "public-celeste-mauve-v1" not in app
@@ -70,6 +70,7 @@ def main() -> None:
     assert "DecompressionStream" in app
     assert "Preparing writable Celeste layout" in app
     assert "Mounted the persistent Celeste package at /libsdl" in app
+    assert "t.unlink(e),t.writeFile(e,u)" in app
     assert "Copied verified Everest runtime files into the game folder" in app
     assert "Copied Celeste executable and patched assembly into memory" in app
     assert "Prepared the writable save path and this launcher's mod folder" in app
@@ -78,14 +79,14 @@ def main() -> None:
     assert "Celeste runtime initialization failed" in app
     assert "Unexpected files in the temporary Celeste folder" not in app
     assert app_path.name in boot
-    assert f"{app_path.name}?mauve-old-mods-v39" in boot
+    assert f"{app_path.name}?mauve-old-mods-v40" in boot
     assert "__CELESTE_LAUNCHER_MODE__ = MODE" in boot
     assert "__CELESTE_DOTNET_URL__" in boot
     assert "dotnet-vanilla.js" in boot
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
     page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "assets/app-C4OZP-O4.css" in page
-    assert "public-boot.mjs?mauve-old-mods-v42" in page
+    assert "public-boot.mjs?mauve-old-mods-v43" in page
     assert "await root.getFileHandle('.ContentExists', {create:true})" in boot
     assert "fs.readdir('/libsdl/Celeste/Mods')" in boot
     assert "fs.readFile(`/libsdl/Celeste/Mods/${pkg.file}`)" in boot
