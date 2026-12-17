@@ -78,6 +78,8 @@ def main() -> None:
     assert "PatchCeleste(true)" in boot
     assert "launcher-v2" in boot
     assert "markerValue === pkg.id" in boot
+    assert "await syncEverestLoaderAssemblies(root)" in boot
+    assert "'Celeste.Mod.mm.dll', 'MMHOOK_Celeste.dll'" in boot
     assert "prepatched-everest-ready-v1" not in boot
     assert "globalThis.__CELESTE_LAUNCHER_BRANDING__" in boot
     assert "name: 'Mauve (Old)'" in boot

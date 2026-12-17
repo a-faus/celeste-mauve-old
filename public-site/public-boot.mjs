@@ -137,6 +137,15 @@ async function writeBytes(folder, name, bytes) {
   catch (error) { await writer.abort().catch(() => {}); throw error; }
 }
 
+async function syncEverestLoaderAssemblies(root) {
+  const celeste = await root.getDirectoryHandle('Celeste');
+  const everest = await celeste.getDirectoryHandle('Everest');
+  for (const name of ['Celeste.Mod.mm.dll', 'MMHOOK_Celeste.dll']) {
+    const source = await everest.getFileHandle(name).then(handle => handle.getFile());
+    await writeBytes(root, name, await source.arrayBuffer());
+  }
+}
+
 async function hashHex(bytes) {
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -198,6 +207,7 @@ async function installEverestRuntime(root, pkg) {
     if (!['NotFoundError', 'TypeMismatchError'].includes(error.name)) throw error;
   }
   if (installed) {
+    await syncEverestLoaderAssemblies(root);
     progress.value = 92;
     return;
   }
@@ -211,6 +221,7 @@ async function installEverestRuntime(root, pkg) {
   await extractTar(stream, root, name => {
     if (performance.now() - last > 300) { status.textContent = `Everest: installing ${name}`; last = performance.now(); }
   });
+  await syncEverestLoaderAssemblies(root);
   await writeText(root, marker, pkg.id);
   progress.value = 92;
 }
