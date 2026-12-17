@@ -60,8 +60,11 @@ def main() -> None:
     boot = (SITE / "public-boot.mjs").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in boot
     assert 'await ensureCelesteExecutable(root);' in boot
-    assert "Choose Celeste.exe" in (SITE / "game.html").read_text(encoding="utf-8")
+    assert "Choose game assembly" in (SITE / "game.html").read_text(encoding="utf-8")
+    assert "managed Celeste.dll" in (SITE / "game.html").read_text(encoding="utf-8")
     assert "await writeBytes(root, 'Celeste.exe', bytes)" in boot
+    assert "'celeste.dll'" in boot
+    assert "'.PublicCelesteAssembly-v1'" in boot
     app_path = next(path for path in (SITE / "assets").glob("app-*.js") if path.name in boot and "/libsdl/Celeste/Mods" in path.read_text(encoding="utf-8"))
     app = app_path.read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in app
@@ -86,7 +89,7 @@ def main() -> None:
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
     page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "assets/app-C4OZP-O4.css" in page
-    assert "public-boot.mjs?mauve-old-mods-v43" in page
+    assert "public-boot.mjs?mauve-old-mods-v44" in page
     assert "await root.getFileHandle('.ContentExists', {create:true})" in boot
     assert "fs.readdir('/libsdl/Celeste/Mods')" in boot
     assert "fs.readFile(`/libsdl/Celeste/Mods/${pkg.file}`)" in boot
