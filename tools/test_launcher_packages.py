@@ -59,24 +59,27 @@ def main() -> None:
     assert all("/mmdl/" not in item["url"] and "drive.google.com/uc?" not in item["url"] for item in mods)
     boot = (SITE / "public-boot.mjs").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in boot
-    app = (SITE / "assets" / "app-CIhb_M9T.js").read_text(encoding="utf-8")
+    app = (SITE / "assets" / "app-lSOmhaWo.js").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in app
     assert "public-celeste-mauve-v1" not in app
     assert "browser mod archives into" in app
     assert "DecompressionStream" in app
     assert "public-celeste-fallback" in app
     assert "Mounted the persistent Celeste package at /libsdl" in app
+    assert "Mounted verified Everest files in writable memory" in app
+    assert "/opfs/public-celeste-shared-v1/Saves" in app
     assert (SITE / "_framework" / "dotnet.native.vwx8rc7ccu.wasm0.gz").is_file()
     assert "Celeste runtime initialization failed" in app
     assert "Unexpected files in the temporary Celeste folder" not in app
-    assert "assets/app-CIhb_M9T.js" in boot
-    assert "app-CIhb_M9T.js?mauve-old-mods-v16" in boot
+    assert "assets/app-lSOmhaWo.js" in boot
+    assert "app-lSOmhaWo.js?mauve-old-mods-v22" in boot
+    assert "__CELESTE_LAUNCHER_MODE__ = MODE" in boot
     assert "__CELESTE_DOTNET_URL__" in boot
     assert "dotnet-vanilla.js" in boot
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
     page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "assets/app-C4OZP-O4.css" in page
-    assert "public-boot.mjs?mauve-old-mods-v21" in page
+    assert "public-boot.mjs?mauve-old-mods-v22" in page
     assert (SITE / "assets" / "epoxy-Cjynsanz.wasm").is_file()
     assert (SITE / "assets" / "xxh64.worker-h-Uzlk9U.js").is_file()
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
