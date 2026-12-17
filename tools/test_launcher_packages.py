@@ -66,11 +66,13 @@ def main() -> None:
     assert "Celeste runtime initialization failed" in app
     assert "Unexpected files in the temporary Celeste folder" not in app
     assert "assets/app-CIhb_M9T.js" in boot
+    assert "app-CIhb_M9T.js?mauve-old-mods-v8" in boot
     assert "__CELESTE_DOTNET_URL__" in boot
     assert "dotnet-vanilla.js" in boot
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
     page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "assets/app-C4OZP-O4.css" in page
+    assert "public-boot.mjs?mauve-old-mods-v8" in page
     assert (SITE / "assets" / "epoxy-Cjynsanz.wasm").is_file()
     assert (SITE / "assets" / "xxh64.worker-h-Uzlk9U.js").is_file()
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
