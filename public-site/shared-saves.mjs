@@ -88,6 +88,12 @@ export async function installSaveRouting(origin, mode) {
     mode = origin;
     origin = await navigator.storage.getDirectory();
   }
+  // The pinned Webleste runtime invokes this hook with its own default mode.
+  // On these standalone pages, bind that hook to the launcher mode in the URL.
+  if (mode === 'vanilla') {
+    const pageMode = new URL(location.href).searchParams.get('mode');
+    if (['hell-gym', 'mauve-old'].includes(pageMode)) mode = pageMode;
+  }
   if (!['hell-gym', 'mauve-old'].includes(mode)) throw new Error(`Unsupported Celeste launcher mode: ${mode}`);
   if (routed) {
     const currentMode = FileSystemDirectoryHandle.prototype[ROUTED_MODE];

@@ -1,6 +1,6 @@
 // Base data is fetched from a-faus/celeste-browser. The Mauve (Old) map archive
 // is kept verbatim in this Pages project to avoid cross-origin download failures.
-import {migrateSharedSaves, installSaveRouting, withSaveSession} from './shared-saves.mjs?mauve-saves-v5';
+import {migrateSharedSaves, installSaveRouting, withSaveSession} from './shared-saves.mjs?mauve-saves-v6';
 
 const MODE = 'mauve-old';
 const NAMESPACE = 'public-celeste-ranked-v1';
@@ -378,8 +378,8 @@ async function start() {
     subtitle: '',
     url: 'https://github.com/a-faus/celeste-mauve-old',
   };
-  globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v7', import.meta.url).href;
-  await import('./assets/app-CIhb_M9T.js?mauve-old-mods-v14');
+  globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v8', import.meta.url).href;
+  await import('./assets/app-CIhb_M9T.js?mauve-old-mods-v16');
   await waitForGameReady();
 
   const fs = globalThis.wasm?.Module?.FS;

@@ -70,13 +70,13 @@ def main() -> None:
     assert "Celeste runtime initialization failed" in app
     assert "Unexpected files in the temporary Celeste folder" not in app
     assert "assets/app-CIhb_M9T.js" in boot
-    assert "app-CIhb_M9T.js?mauve-old-mods-v14" in boot
+    assert "app-CIhb_M9T.js?mauve-old-mods-v16" in boot
     assert "__CELESTE_DOTNET_URL__" in boot
     assert "dotnet-vanilla.js" in boot
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
     page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "assets/app-C4OZP-O4.css" in page
-    assert "public-boot.mjs?mauve-old-mods-v14" in page
+    assert "public-boot.mjs?mauve-old-mods-v16" in page
     assert (SITE / "assets" / "epoxy-Cjynsanz.wasm").is_file()
     assert (SITE / "assets" / "xxh64.worker-h-Uzlk9U.js").is_file()
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
@@ -88,11 +88,16 @@ def main() -> None:
     assert "location.reload()" in boot
     assert "await removeObsoleteMods(modsFolder, mods)" in boot
     assert "installOfficialMod(modsFolder, legacyMods" in boot
+    runtime = (SITE / "_framework" / "dotnet.native.mauve-old-v1.js").read_text(encoding="utf-8")
+    assert 'shared-saves.mjs?mauve-saves-v6' in runtime
+    assert 'installSaveRouting("mauve-old")' in runtime
+    assert '"name": "dotnet.native.mauve-old-v1.js"' in (SITE / "_framework" / "dotnet-vanilla.js").read_text(encoding="utf-8")
     assert "PatchCeleste(true)" in boot
     assert "launcher-v8" in boot
     assert "markerValue === pkg.id" in boot
     assert "await syncEverestLoaderAssemblies(root)" in boot
     saves = (SITE / "shared-saves.mjs").read_text(encoding="utf-8")
+    assert "mode === 'vanilla'" in saves
     assert "public-celeste-${mode}-mods-v1" in saves
     assert "hell-gym" in saves and "mauve-old" in saves
     assert "'Celeste.Mod.mm.dll', 'MMHOOK_Celeste.dll'" in boot
