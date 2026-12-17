@@ -46,7 +46,12 @@ def main() -> None:
     mods = manifest["requiredMods"]
     assert [item["label"] for item in mods] == EXPECTED_LABELS
     assert len({item["file"] for item in mods}) == len(mods)
-    assert all(item["url"].startswith(("https://filecache", "https://drive.usercontent.google.com/download")) for item in mods)
+    map_archive = SITE / mods[0]["url"].removeprefix("./")
+    assert mods[0]["url"] == "./mods/MauveOld.zip"
+    assert map_archive.is_file()
+    assert map_archive.stat().st_size == mods[0]["size"]
+    assert sha256(map_archive) == mods[0]["sha256"]
+    assert all(item["url"].startswith("https://filecache") for item in mods[1:])
     assert all("/mmdl/" not in item["url"] and "drive.google.com/uc?" not in item["url"] for item in mods)
     boot = (SITE / "public-boot.mjs").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in boot

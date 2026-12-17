@@ -4,7 +4,7 @@ This GitHub Pages project launches Mauve (Old) through the Webleste browser port
 
 ## Mod archives
 
-The launcher installs only the following map and helper archives. The browser verifies each archive's size and SHA-256 before installing it.
+The launcher installs only the following map and helper archives. The browser verifies each archive's size and SHA-256 before installing it. The original Mauve (Old) ZIP is kept unchanged in `public-site/mods/MauveOld.zip` because the linked Google Drive download fails when fetched cross-origin from GitHub Pages. The six helper ZIPs are fetched from their CORS-enabled GameBanana file-cache URLs.
 
 - Mauve (Old) 1.0.0
 - Brokemia Helper 1.8.5

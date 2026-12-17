@@ -1,5 +1,5 @@
-// Base data is fetched from a-faus/celeste-browser. Mod ZIPs are fetched from
-// source URLs recorded in the package manifest and are not mirrored in this repo.
+// Base data is fetched from a-faus/celeste-browser. The Mauve (Old) map archive
+// is kept verbatim in this Pages project to avoid cross-origin download failures.
 import {migrateSharedSaves, installSaveRouting, withSaveSession} from './shared-saves.mjs?mauve-saves-v3';
 
 const MODE = 'mauve-old';

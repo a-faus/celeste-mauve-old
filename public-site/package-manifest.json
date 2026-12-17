@@ -127,7 +127,7 @@
   "requiredMods": [
     {
       "id": "mauve-old-v1.0.0",
-      "url": "https://drive.usercontent.google.com/download?id=1T62mfHFrXVFb345hrVxGxVF21KEjU9A3&export=download",
+      "url": "./mods/MauveOld.zip",
       "file": "MauveOld.zip",
       "label": "Mauve (Old)",
       "version": "1.0.0",
