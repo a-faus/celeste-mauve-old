@@ -20,7 +20,7 @@ The Mauve (Old) archive declares five helper dependencies. Its map record separa
 
 ## Browser storage
 
-The browser reuses the Celeste base game and Everest runtime in the existing a-faus Ranked data folder to avoid storing a second 868 MB copy. On each start, this page clears the active mod folder and installs only this map's listed archives. Saves stay local on this device and are not uploaded or synced between browsers.
+The browser reuses the Celeste base game and Everest runtime already stored by the a-faus Ranked launcher, avoiding another 868 MB copy. Mauve Old has its own browser mod folder and installs only the 7 archives listed above. Hell Gym and Ranked keep their own mod folders. Saves stay local in this browser profile and are not uploaded.
 
 ## Development and verification
 

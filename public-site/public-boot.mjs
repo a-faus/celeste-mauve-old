@@ -375,7 +375,7 @@ async function start() {
   };
   globalThis.__CELESTE_LAUNCHER_MODE__ = MODE;
   globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v8', import.meta.url).href;
-  await import('./assets/app-4cz6DOSS.js?mauve-old-mods-v32');
+  await import('./assets/app-DnV5kDkK.js?mauve-old-mods-v33');
   await waitForGameReady();
 
   const fs = globalThis.wasm?.Module?.FS;
