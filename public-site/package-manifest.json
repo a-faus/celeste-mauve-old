@@ -190,5 +190,10 @@
       "size": 749634,
       "sha256": "d36a909a08ffa9c98ac9e35c3324c0ba75427274253335c31653b03d3eae1f97"
     }
-  ]
+  ],
+  "celesteExecutable": {
+    "url": "https://a-faus.github.io/celeste-browser/data/Celeste.exe",
+    "size": 2573824,
+    "sha256": "3ee734ec8c767f638e9a7c2cbc07109f0a0bf1eb1973dbe447e99144ca9e7dd9"
+  }
 }

@@ -137,17 +137,39 @@ async function writeBytes(folder, name, bytes) {
   catch (error) { await writer.abort().catch(() => {}); throw error; }
 }
 
-async function ensureCelesteExecutable(root) {
+async function ensureCelesteExecutable(root, source) {
   try {
+    if (!source?.url || !Number.isInteger(source.size) || !/^[a-f0-9]{64}$/i.test(source.sha256 || '')) {
+      throw new Error('The verified Celeste executable details are missing from the package manifest.');
+    }
     const file = await root.getFileHandle('Celeste.exe').then(handle => handle.getFile());
     const marker = await root.getFileHandle('.PublicCelesteAssembly-v1').then(handle => handle.getFile()).then(file => file.text());
-    if (file.size > 1024 * 1024 && marker === await hashHex(await file.arrayBuffer())) return;
-  } catch (error) { if (error.name !== 'NotFoundError') throw error; }
+    const digest = await hashHex(await file.arrayBuffer());
+    if (file.size === source.size && digest === source.sha256.toLowerCase() && marker === digest) return;
+  } catch (error) {
+    if (!['NotFoundError', 'TypeMismatchError'].includes(error.name)) throw error;
+  }
+  phase = 'Downloading the shared Celeste executable';
+  status.textContent = 'Loading the shared Celeste browser executable…';
+  try {
+    const response = await fetch(source.url, {cache:'no-cache'});
+    if (!response.ok) throw new Error(`The shared Celeste executable download failed (HTTP ${response.status}).`);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    const digest = await hashHex(bytes);
+    if (bytes.byteLength !== source.size || digest !== source.sha256.toLowerCase() || bytes[0] !== 0x4d || bytes[1] !== 0x5a) {
+      throw new Error('The shared Celeste executable failed its size, format, or SHA-256 check.');
+    }
+    await writeBytes(root, 'Celeste.exe', bytes);
+    await writeText(root, '.PublicCelesteAssembly-v1', digest);
+    await root.getFileHandle('.ContentExists', {create:true});
+    return;
+  } catch (error) {
+    phase = 'Waiting for Celeste.exe';
+    status.textContent = `Automatic download failed. Select a clean Celeste.exe from your FNA Celeste installation. ${error?.message || String(error)}`;
+  }
   const button = document.querySelector('#select-celeste-exe');
   const input = document.querySelector('#celeste-exe');
   if (!button || !input) throw new Error('Select a clean Celeste.exe or Celeste.dll from your FNA Celeste installation to continue.');
-  phase = 'Waiting for Celeste.exe';
-  status.textContent = 'Select a clean, unmodified Celeste assembly. If Everest is installed, choose orig/Celeste.exe. The file stays in this browser profile and is not uploaded.';
   button.style.display = 'inline-block';
   const selected = await new Promise((resolve, reject) => {
     input.addEventListener('change', () => resolve(input.files?.[0] || null), {once:true});
@@ -391,10 +413,10 @@ async function start() {
   const manifestResponse = await fetch(MANIFEST_URL, {cache:'no-cache'});
   if (!manifestResponse.ok) throw new Error(`Could not load the ${DISPLAY_NAME} package manifest. Please retry.`);
   const manifest = await manifestResponse.json();
-  if (!manifest.base?.chunks?.length || !manifest.everestRuntime?.chunks?.length) {
+  if (!manifest.celesteExecutable?.url || !manifest.base?.chunks?.length || !manifest.everestRuntime?.chunks?.length) {
     throw new Error('The base game or verified Everest runtime package is missing.');
   }
-  await ensureCelesteExecutable(root);
+  await ensureCelesteExecutable(root, manifest.celesteExecutable);
   title.textContent = 'Preparing Celeste: Mauve (Old)';
   await navigator.storage.persist?.().catch(() => false);
   phase = 'Preparing Celeste base game';
