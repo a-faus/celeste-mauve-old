@@ -83,7 +83,7 @@ def main() -> None:
     assert "backupAndRemoveLegacyCelesteDll(root)" in boot
     assert "prepareExecutablePatchSource()" in boot
     assert "syncEverestAssembliesToWasm" in boot
-    assert "at ${path} has hash ${mountedHash}" in boot
+    assert "mountChecks.some(check" in boot and "Checks: ${mountChecks.join" in boot
     assert "fs.writeFile(path, bytes)" not in boot
     assert "verifyMountedModArchives" in boot
     assert "pkg.assemblySha256" in boot and "pkg.hookSha256" in boot
