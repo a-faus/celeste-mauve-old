@@ -137,6 +137,31 @@ async function writeBytes(folder, name, bytes) {
   catch (error) { await writer.abort().catch(() => {}); throw error; }
 }
 
+async function ensureCelesteExecutable(root) {
+  try {
+    const file = await root.getFileHandle('Celeste.exe').then(handle => handle.getFile());
+    if (file.size > 0) return;
+  } catch (error) { if (error.name !== 'NotFoundError') throw error; }
+  const button = document.querySelector('#select-celeste-exe');
+  const input = document.querySelector('#celeste-exe');
+  if (!button || !input) throw new Error('Select Celeste.exe from your FNA Celeste installation to continue.');
+  phase = 'Waiting for Celeste.exe';
+  status.textContent = 'Select Celeste.exe from your installed FNA Celeste folder. It stays in this browser profile and is not uploaded.';
+  button.style.display = 'inline-block';
+  const selected = await new Promise((resolve, reject) => {
+    input.addEventListener('change', () => resolve(input.files?.[0] || null), {once:true});
+    input.addEventListener('cancel', () => reject(new Error('Celeste.exe selection was canceled. Choose the file to continue.')), {once:true});
+    button.onclick = () => input.click();
+  });
+  button.style.display = 'none';
+  input.value = '';
+  if (!selected || selected.name.toLowerCase() !== 'celeste.exe') throw new Error('Choose the Celeste.exe file from your installed FNA Celeste folder.');
+  const bytes = new Uint8Array(await selected.arrayBuffer());
+  if (bytes.byteLength < 1024 * 1024 || bytes[0] !== 0x4d || bytes[1] !== 0x5a) throw new Error('The selected Celeste.exe file is invalid or incomplete.');
+  await writeBytes(root, 'Celeste.exe', bytes);
+  await root.getFileHandle('.ContentExists', {create:true});
+}
+
 async function syncEverestLoaderAssemblies(root) {
   const celeste = await root.getDirectoryHandle('Celeste');
   const everest = await celeste.getDirectoryHandle('Everest');
@@ -357,6 +382,7 @@ async function start() {
   if (!manifest.base?.chunks?.length || !manifest.everestRuntime?.chunks?.length) {
     throw new Error('The base game or verified Everest runtime package is missing.');
   }
+  await ensureCelesteExecutable(root);
   title.textContent = 'Preparing Celeste: Mauve (Old)';
   await navigator.storage.persist?.().catch(() => false);
   phase = 'Preparing Celeste base game';
