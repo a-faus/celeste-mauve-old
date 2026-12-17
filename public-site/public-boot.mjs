@@ -374,7 +374,7 @@ async function start() {
     url: 'https://github.com/a-faus/celeste-mauve-old',
   };
   globalThis.__CELESTE_LAUNCHER_MODE__ = MODE;
-  globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v8', import.meta.url).href;
+  globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v9', import.meta.url).href;
   await import('./assets/app-vShccNHl.js?mauve-old-mods-v37');
   await waitForGameReady();
 
