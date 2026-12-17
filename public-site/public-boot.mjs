@@ -185,26 +185,13 @@ function prepareExecutablePatchSource() {
   if (!fs.analyzePath('/libsdl/Celeste.exe').exists) throw new Error('Celeste.exe is missing from the browser game filesystem.');
 }
 
-async function syncEverestAssembliesToWasm(root, pkg) {
-  const fs = globalThis.wasm?.Module?.FS;
-  if (!fs?.readFile || !fs?.writeFile) throw new Error('The browser game filesystem could not verify its Everest assemblies.');
+async function verifyEverestAssembliesInOPFS(root, pkg) {
   const everest = await root.getDirectoryHandle('Celeste').then(folder => folder.getDirectoryHandle('Everest'));
   for (const [name, expected] of [['Celeste.Mod.mm.dll', pkg.assemblySha256], ['MMHOOK_Celeste.dll', pkg.hookSha256]]) {
-    const source = await everest.getFileHandle(name).then(handle => handle.getFile());
-    const bytes = new Uint8Array(await source.arrayBuffer());
-    if (await hashHex(bytes) !== expected) throw new Error(`The installed Everest file ${name} failed its integrity check.`);
-    const mountChecks = [];
-    const opfsRoot = `/opfs/${NAMESPACE}`;
-    for (const path of [
-      `${opfsRoot}/Celeste/Everest/${name}`,
-      `${opfsRoot}/${name}`,
-      `/libsdl/Celeste/Everest/${name}`,
-      `/libsdl/${name}`,
-    ]) {
-      try { mountChecks.push(`${path}=${await hashHex(fs.readFile(path))}`); }
-      catch (error) { mountChecks.push(`${path}=unreadable (${error?.message || String(error)})`); }
-    }
-    if (mountChecks.some(check => !check.endsWith(`=${expected}`))) throw new Error(`The browser-mounted Everest file ${name} did not match ${expected}. Checks: ${mountChecks.join('; ')}.`);
+    const nested = await everest.getFileHandle(name).then(handle => handle.getFile());
+    const topLevel = await root.getFileHandle(name).then(handle => handle.getFile());
+    if (await hashHex(await nested.arrayBuffer()) !== expected) throw new Error(`The installed Everest file ${name} failed its integrity check.`);
+    if (await hashHex(await topLevel.arrayBuffer()) !== expected) throw new Error(`The loader copy of Everest file ${name} failed its integrity check.`);
   }
 }
 
@@ -392,7 +379,7 @@ async function start() {
 
   const fs = globalThis.wasm?.Module?.FS;
   await verifyMountedModArchives(fs, mods);
-  await syncEverestAssembliesToWasm(root, manifest.everestRuntime);
+  await verifyEverestAssembliesInOPFS(root, manifest.everestRuntime);
   const patchMarker = `.PublicPatch-${manifest.everestRuntime.id}-launcher-v8`;
 	await backupAndRemoveLegacyCelesteDll(root);
   prepareExecutablePatchSource();
