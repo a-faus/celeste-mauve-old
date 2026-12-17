@@ -194,8 +194,9 @@ async function syncEverestAssembliesToWasm(root, pkg) {
     const bytes = new Uint8Array(await source.arrayBuffer());
     if (await hashHex(bytes) !== expected) throw new Error(`The installed Everest file ${name} failed its integrity check.`);
     for (const path of [`/libsdl/Celeste/Everest/${name}`, `/libsdl/${name}`]) {
-      if (!fs.analyzePath(path).exists || await hashHex(fs.readFile(path)) !== expected) fs.writeFile(path, bytes);
-      const mountedHash = await hashHex(fs.readFile(path));
+      let mountedHash;
+      try { mountedHash = await hashHex(fs.readFile(path)); }
+      catch (error) { throw new Error(`Could not read browser-mounted Everest file ${name} at ${path}: ${error?.message || String(error)}.`); }
       if (mountedHash !== expected) throw new Error(`The browser-mounted Everest file ${name} at ${path} has hash ${mountedHash} instead of ${expected}.`);
     }
   }

@@ -76,7 +76,7 @@ def main() -> None:
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
     page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "assets/app-C4OZP-O4.css" in page
-    assert "public-boot.mjs?mauve-old-mods-v17" in page
+    assert "public-boot.mjs?mauve-old-mods-v18" in page
     assert (SITE / "assets" / "epoxy-Cjynsanz.wasm").is_file()
     assert (SITE / "assets" / "xxh64.worker-h-Uzlk9U.js").is_file()
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
@@ -84,6 +84,7 @@ def main() -> None:
     assert "prepareExecutablePatchSource()" in boot
     assert "syncEverestAssembliesToWasm" in boot
     assert "at ${path} has hash ${mountedHash}" in boot
+    assert "fs.writeFile(path, bytes)" not in boot
     assert "verifyMountedModArchives" in boot
     assert "pkg.assemblySha256" in boot and "pkg.hookSha256" in boot
     assert "location.reload()" in boot
