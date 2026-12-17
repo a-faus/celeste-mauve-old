@@ -1,6 +1,6 @@
 // Base data is fetched from a-faus/celeste-browser. The Mauve (Old) map archive
 // is kept verbatim in this Pages project to avoid cross-origin download failures.
-import {migrateSharedSaves, installSaveRouting, withSaveSession} from './shared-saves.mjs?mauve-saves-v3';
+import {migrateSharedSaves, installSaveRouting, withSaveSession} from './shared-saves.mjs?mauve-saves-v5';
 
 const MODE = 'mauve-old';
 const NAMESPACE = 'public-celeste-ranked-v1';
@@ -185,6 +185,31 @@ function prepareExecutablePatchSource() {
   if (!fs.analyzePath('/libsdl/Celeste.exe').exists) throw new Error('Celeste.exe is missing from the browser game filesystem.');
 }
 
+async function syncEverestAssembliesToWasm(root, pkg) {
+  const fs = globalThis.wasm?.Module?.FS;
+  if (!fs?.readFile || !fs?.writeFile) throw new Error('The browser game filesystem could not verify its Everest assemblies.');
+  const everest = await root.getDirectoryHandle('Celeste').then(folder => folder.getDirectoryHandle('Everest'));
+  for (const [name, expected] of [['Celeste.Mod.mm.dll', pkg.assemblySha256], ['MMHOOK_Celeste.dll', pkg.hookSha256]]) {
+    const source = await everest.getFileHandle(name).then(handle => handle.getFile());
+    const bytes = new Uint8Array(await source.arrayBuffer());
+    if (await hashHex(bytes) !== expected) throw new Error(`The installed Everest file ${name} failed its integrity check.`);
+    for (const path of [`/libsdl/Celeste/Everest/${name}`, `/libsdl/${name}`]) {
+      if (!fs.analyzePath(path).exists || await hashHex(fs.readFile(path)) !== expected) fs.writeFile(path, bytes);
+      if (await hashHex(fs.readFile(path)) !== expected) throw new Error(`The browser-mounted Everest file ${name} could not be verified.`);
+    }
+  }
+}
+
+async function verifyMountedModArchives(fs, mods) {
+  const expected = mods.map(pkg => pkg.file).sort();
+  const mounted = fs.readdir('/Mods').filter(name => name.toLowerCase().endsWith('.zip')).sort();
+  if (JSON.stringify(mounted) !== JSON.stringify(expected)) throw new Error('The browser game did not mount exactly this launcher’s required mod archives.');
+  for (const pkg of mods) {
+    const bytes = fs.readFile(`/Mods/${pkg.file}`);
+    if (bytes.byteLength !== pkg.size || await hashHex(bytes) !== pkg.sha256) throw new Error(`${pkg.label} failed its mounted archive integrity check.`);
+  }
+}
+
 async function installBase(root, pkg) {
   phase = 'Checking local Celeste installation';
   try { await root.getFileHandle(`.PublicPackage-${pkg.id}`); progress.value = 86; return; }
@@ -339,7 +364,7 @@ async function start() {
   phase = 'Connecting shared saves';
   status.textContent = 'Connecting the existing shared saves…';
   await migrateSharedSaves(origin);
-  await installSaveRouting(origin);
+  await installSaveRouting(origin, MODE);
   await writeText(root, '.PublicGameReady', 'mauve-old-ready-v1');
   progress.value = 100;
   status.textContent = 'Starting the browser game runtime…';
@@ -349,10 +374,13 @@ async function start() {
     url: 'https://github.com/a-faus/celeste-mauve-old',
   };
   globalThis.__CELESTE_DOTNET_URL__ = new URL('./_framework/dotnet-vanilla.js?mauve-old-runtime-v7', import.meta.url).href;
-  await import('./assets/app-CIhb_M9T.js?mauve-old-mods-v12');
+  await import('./assets/app-CIhb_M9T.js?mauve-old-mods-v13');
   await waitForGameReady();
 
-  const patchMarker = `.PublicPatch-${manifest.everestRuntime.id}-launcher-v7`;
+  const fs = globalThis.wasm?.Module?.FS;
+  await verifyMountedModArchives(fs, mods);
+  await syncEverestAssembliesToWasm(root, manifest.everestRuntime);
+  const patchMarker = `.PublicPatch-${manifest.everestRuntime.id}-launcher-v8`;
 	await backupAndRemoveLegacyCelesteDll(root);
   prepareExecutablePatchSource();
   let patched = false;

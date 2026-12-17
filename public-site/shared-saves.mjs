@@ -6,6 +6,8 @@ const LEGACY_MODES = ['vanilla', 'randomizer', 'spring-collab'];
 const LOCK_MODES = ['vanilla', 'randomizer', 'spring-collab', 'mauve'];
 const GAME_ROOT = 'public-celeste-ranked-v1';
 const ROUTING_MARKER = Symbol.for('a-faus.celeste-mauve.save-routing.v1');
+const ROUTED_MODE = Symbol.for('a-faus.celeste-mauve.routed-mode.v1');
+const ROUTED_MODS = Symbol.for('a-faus.celeste-mauve.routed-mods.v1');
 const ORIGINAL_GET_DIRECTORY = Symbol.for('a-faus.celeste-mauve.original-get-directory.v1');
 const ORIGINAL_ENTRIES = Symbol.for('a-faus.celeste-mauve.original-entries.v1');
 let routed = false;
@@ -81,16 +83,28 @@ export async function migrateSharedSaves(origin) {
   return saves;
 }
 
-export async function installSaveRouting(origin) {
-  if (routed) return;
+export async function installSaveRouting(origin, mode) {
+  if (typeof origin === 'string' && mode === undefined) {
+    mode = origin;
+    origin = await navigator.storage.getDirectory();
+  }
+  if (!['hell-gym', 'mauve-old'].includes(mode)) throw new Error(`Unsupported Celeste launcher mode: ${mode}`);
+  if (routed) {
+    const currentMode = FileSystemDirectoryHandle.prototype[ROUTED_MODE];
+    if (currentMode !== mode) throw new Error('Only one Celeste launcher can run in this page.');
+    return FileSystemDirectoryHandle.prototype[ROUTED_MODS];
+  }
   // Webleste's WASM worker calls this with its mode string. Resolve OPFS in
   // that worker's own realm before applying the same save routing there.
-  if (typeof origin === 'string') origin = await navigator.storage.getDirectory();
   const proto = FileSystemDirectoryHandle.prototype;
   // Different query-string module URLs create separate module instances. A
   // prototype marker prevents one instance from wrapping another instance's
   // wrapper and accidentally forwarding to a stale or cross-realm method.
-  if (proto[ROUTING_MARKER]) { routed = true; return; }
+  if (proto[ROUTING_MARKER]) {
+    if (proto[ROUTED_MODE] !== mode) throw new Error('Only one Celeste launcher can run in this page.');
+    routed = true;
+    return proto[ROUTED_MODS];
+  }
   const getDirectory = proto[ORIGINAL_GET_DIRECTORY] || proto.getDirectoryHandle;
   const entries = proto[ORIGINAL_ENTRIES] || proto.entries;
   if (!proto[ORIGINAL_GET_DIRECTORY]) Object.defineProperty(proto, ORIGINAL_GET_DIRECTORY, {value:getDirectory});
@@ -100,7 +114,8 @@ export async function installSaveRouting(origin) {
   // Keep the real directory for WASM type checks; redirect reads and writes to
   // the same physical Saves handle used by the other a-faus browser pages.
   await getDirectory.call(celeste, 'Saves', {create:true});
-  const mods = await getDirectory.call(root, 'Mods', {create:true});
+  const overlayRoot = await getDirectory.call(origin, `public-celeste-${mode}-mods-v1`, {create:true});
+  const mods = await getDirectory.call(overlayRoot, 'Mods', {create:true});
   const shared = await getDirectory.call(origin, SHARED_NAMESPACE, {create:true});
   const saves = await getDirectory.call(shared, 'Saves', {create:true});
   proto.getDirectoryHandle = async function(name, options) {
@@ -118,8 +133,13 @@ export async function installSaveRouting(origin) {
   proto[Symbol.asyncIterator] = proto.entries;
   proto.values = async function*() { for await (const [, handle] of this.entries()) yield handle; };
   proto.keys = async function*() { for await (const [name] of this.entries()) yield name; };
-  Object.defineProperty(proto, ROUTING_MARKER, {value:true});
+  Object.defineProperties(proto, {
+    [ROUTING_MARKER]: {value:true},
+    [ROUTED_MODE]: {value:mode},
+    [ROUTED_MODS]: {value:mods},
+  });
   routed = true;
+  return mods;
 }
 
 export async function withSaveSession(locks, action) {
