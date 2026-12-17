@@ -55,15 +55,17 @@ def main() -> None:
     assert all("/mmdl/" not in item["url"] and "drive.google.com/uc?" not in item["url"] for item in mods)
     boot = (SITE / "public-boot.mjs").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in boot
-    app = (SITE / "assets" / "app-DPt8x-2u.js").read_text(encoding="utf-8")
+    app = (SITE / "assets" / "app-1RCCx03f.js").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in app
     assert "public-celeste-mauve-v1" not in app
     assert "browser mod archives into" in app
     assert "DecompressionStream" in app
+    assert "public-celeste-fallback" in app
+    assert "Mounted the persistent Celeste package at /libsdl" in app
     assert (SITE / "_framework" / "dotnet.native.vwx8rc7ccu.wasm0.gz").is_file()
     assert "Celeste runtime initialization failed" in app
     assert "Unexpected files in the temporary Celeste folder" not in app
-    assert "assets/app-DPt8x-2u.js" in boot
+    assert "assets/app-1RCCx03f.js" in boot
     assert "__CELESTE_DOTNET_URL__" in boot
     assert "dotnet-vanilla.js" in boot
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
