@@ -4,9 +4,9 @@ import {migrateSharedSaves, installSaveRouting, withSaveSession} from './shared-
 
 const MODE = 'mauve-old';
 const NAMESPACE = 'public-celeste-ranked-v1';
-const MANIFEST_URL = './package-manifest.json?mauve-old-package-v1';
+const MANIFEST_URL = './package-manifest.json?mauve-old-package-v2';
 const DISPLAY_NAME = "Mauve (Old)";
-const EXPECTED_MOD_COUNT = 7;
+const EXPECTED_MOD_COUNT = 8;
 const status = document.querySelector('#status');
 const progress = document.querySelector('#progress');
 const title = document.querySelector('#title');

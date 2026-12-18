@@ -5,12 +5,13 @@ import gzip
 import hashlib
 import json
 import tarfile
+import zipfile
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "public-site"
 
-EXPECTED_LABELS = ["Mauve (Old)", "Brokemia Helper", "Maddie's Helping Hand", "Isa's Grab Bag", "Contort Helper", "VivHelper", "Gravity Helper"]
+EXPECTED_LABELS = ["Mauve (Old)", "Brokemia Helper", "Maddie's Helping Hand", "Isa's Grab Bag", "Contort Helper", "VivHelper", "Gravity Helper", "Mauve (Old) Auto-Start"]
 
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -57,8 +58,17 @@ def main() -> None:
     assert map_archive.is_file()
     assert map_archive.stat().st_size == mods[0]["size"]
     assert sha256(map_archive) == mods[0]["sha256"]
-    assert all(item["url"].startswith("https://filecache") for item in mods[1:])
+    assert all(item["url"].startswith("https://filecache") for item in mods[1:-1])
     assert all("/mmdl/" not in item["url"] and "drive.google.com/uc?" not in item["url"] for item in mods)
+    auto_start = mods[-1]
+    auto_archive = SITE / auto_start["url"].removeprefix("./")
+    assert auto_start["url"] == "./mods/MapAutoStart.zip"
+    assert auto_archive.is_file() and auto_archive.stat().st_size == auto_start["size"]
+    assert sha256(auto_archive) == auto_start["sha256"]
+    with zipfile.ZipFile(auto_archive) as package:
+        assert set(package.namelist()) == {"everest.yaml", "PublicMapLauncher.dll"}
+        assert b"DLL: PublicMapLauncher.dll" in package.read("everest.yaml")
+        assert "smootheeo/mauveo".encode("utf-16le") in package.read("PublicMapLauncher.dll")
     boot = (SITE / "public-boot.mjs").read_text(encoding="utf-8")
     assert "public-celeste-ranked-v1" in boot
     assert 'await ensureCelesteExecutable(root, manifest.celesteExecutable);' in boot
@@ -67,7 +77,7 @@ def main() -> None:
     assert "manifest.celesteExecutable" in boot
     game_page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "Select Celeste file manually" in game_page
-    assert "Play starts the game automatically." in game_page
+    assert "opens Mauve (Old) after setup" in game_page
     assert "No Steam installation is needed on this Chromebook." in game_page
     assert "orig/Celeste.exe" not in game_page
     assert "await writeBytes(root, 'Celeste.exe', bytes)" in boot
@@ -97,7 +107,8 @@ def main() -> None:
     assert (SITE / "_framework" / "dotnet-vanilla.js").is_file()
     page = (SITE / "game.html").read_text(encoding="utf-8")
     assert "assets/app-C4OZP-O4.css" in page
-    assert "public-boot.mjs?mauve-old-mods-v48" in page
+    assert "const EXPECTED_MOD_COUNT = 8;" in boot
+    assert "public-boot.mjs?mauve-old-mods-v49" in page
     assert "await root.getFileHandle('.ContentExists', {create:true})" in boot
     assert "fs.readdir('/libsdl/Celeste/Mods')" in boot
     assert "fs.readFile(`/libsdl/Celeste/Mods/${pkg.file}`)" in boot
@@ -136,7 +147,7 @@ def main() -> None:
     assert "prepatched-everest-ready-v1" not in boot
     assert "globalThis.__CELESTE_LAUNCHER_BRANDING__" in boot
     assert "name: 'Mauve (Old)'" in boot
-    print("PASS: exact 7-archive mod list and official Everest 1.6722.0 runtime.")
+    print("PASS: exact 8-archive mod list, Mauve Old auto-start package, and Everest 1.6722.0 runtime.")
 
 if __name__ == "__main__":
     main()

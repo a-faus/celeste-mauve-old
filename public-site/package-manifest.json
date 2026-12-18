@@ -189,6 +189,14 @@
       "version": "1.2.33",
       "size": 749634,
       "sha256": "d36a909a08ffa9c98ac9e35c3324c0ba75427274253335c31653b03d3eae1f97"
+    },
+    {
+      "id": "map-autostart-mauve-old-v1",
+      "label": "Mauve (Old) Auto-Start",
+      "file": "MapAutoStart.zip",
+      "url": "./mods/MapAutoStart.zip",
+      "size": 2845,
+      "sha256": "31d94ef48b81b359b843db58bbc183ca9a9661547816f56dc2c34f199f03bc74"
     }
   ],
   "celesteExecutable": {
